@@ -1,0 +1,61 @@
+{
+  "spark": "4.2.0",
+  "master": "local[*]",
+  "driver_memory": "2g",
+  "shuffle_partitions": "4",
+  "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.36",
+  "token_counter": "cl100k",
+  "summaries": {
+    "strong": {
+      "nodes": 6,
+      "edges": 11,
+      "attributes": 11,
+      "bytes": 4232,
+      "tokens": 301,
+      "budgets": {
+        "500": {
+          "nodes": 6,
+          "edges": 11,
+          "tokens": 301
+        },
+        "1000": {
+          "nodes": 6,
+          "edges": 11,
+          "tokens": 301
+        },
+        "2000": {
+          "nodes": 6,
+          "edges": 11,
+          "tokens": 301
+        }
+      }
+    },
+    "weak": {
+      "nodes": 3,
+      "edges": 7,
+      "attributes": 6,
+      "bytes": 2522,
+      "tokens": 178,
+      "budgets": {
+        "500": {
+          "nodes": 3,
+          "edges": 7,
+          "tokens": 178
+        },
+        "1000": {
+          "nodes": 3,
+          "edges": 7,
+          "tokens": 178
+        },
+        "2000": {
+          "nodes": 3,
+          "edges": 7,
+          "tokens": 178
+        }
+      }
+    }
+  },
+  "strong_seconds": 8.849728206999998,
+  "seconds": 8.85679968300002,
+  "weak_additional_seconds": 0.007071476000021448
+}

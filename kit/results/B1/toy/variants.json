@@ -1,0 +1,14 @@
+{
+  "weak": [
+    "--context",
+    "summary",
+    "--summary",
+    "results/B1/toy/weak.json"
+  ],
+  "strong": [
+    "--context",
+    "summary",
+    "--summary",
+    "results/B1/toy/strong.json"
+  ]
+}
