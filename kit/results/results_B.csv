@@ -6,3 +6,4 @@ B1,retrieval,retrieval,sciqa_test,orkg2023,500,ollama:qwen2.5-coder:7b,3,cl100k,
 B1,retrieval,retrieval,sciqa_test,orkg2023,1000,ollama:qwen2.5-coder:7b,3,cl100k,463,0.5356,0.5962,0.6425,0.6081,922.9611,2236.2052,248,50,14,87,64,0
 B1,retrieval,retrieval,sciqa_test,orkg2023,2000,ollama:qwen2.5-coder:7b,3,cl100k,463,0.54,0.5875,0.6177,0.5962,1858.9266,3343.9244,250,36,6,97,74,0
 B1,strong,summary,sciqa_test,orkg2023,1000,ollama:qwen2.5-coder:7b,3,cl100k,463,0.5421,0.5467,0.5508,0.5472,962.0,2338.4212,251,4,41,71,96,0
+B1,weak,summary,sciqa_test,orkg2023,1000,ollama:qwen2.5-coder:7b,3,cl100k,463,0.5443,0.5624,0.568,0.5645,937.0,2298.4212,252,11,49,55,96,0
