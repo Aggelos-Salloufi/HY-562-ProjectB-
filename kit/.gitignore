@@ -3,6 +3,7 @@ cache/
 results/*.csv
 !results/*_template.csv
 !results/setup_smoke.csv
+!results/results_B.csv
 __pycache__/
 *.pyc
 .ipynb_checkpoints/

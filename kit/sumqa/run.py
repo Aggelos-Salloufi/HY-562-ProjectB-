@@ -21,10 +21,12 @@ import os
 import random
 import re
 import time
+import requests
 
-from .common import prefix_block, read_jsonl, write_jsonl
+from .cache import DiskCache
+from .common import prefix_block, read_jsonl, sha, write_jsonl
 from .context import BM25, load_schema, ontology_context, retrieval_context, summary_context
-from .llm import LLM, BudgetExceeded, extract_sparql
+from .llm import LLM, BudgetExceeded, compatible_completion, extract_sparql
 from .sparql import SparqlClient
 from .tokens import COUNTER, count_tokens
 
@@ -81,6 +83,8 @@ def main():
     ap.add_argument("--price-in", type=float, default=0.0)
     ap.add_argument("--price-out", type=float, default=0.0)
     ap.add_argument("--out", default=None)
+    ap.add_argument("--resume", action="store_true", help="save and reuse each completed prediction")
+    ap.add_argument("--cache-only", action="store_true", help="recover matching predictions from local caches only")
     a = ap.parse_args()
 
     info = KG_INFO[a.kg]
@@ -112,7 +116,13 @@ def main():
     bench = os.path.basename(a.bench).split(".")[0]
     model_tag = re.sub(r"[^A-Za-z0-9.]+", "-", a.model)
     out = a.out or f"runs/{a.team}/{bench}__{variant}__{a.budget}__{model_tag}.jsonl"
+    progress = (DiskCache(f"cache/progress/{sha(os.path.abspath(out))}.sqlite")
+                if a.resume or a.cache_only else None)
+    system = SYSTEM.format(kg=info["name"])
     rows = []
+    restored = 0
+    pending = []
+    consecutive_timeouts = 0
     t_start = time.time()
     for i, q in enumerate(qs):
         if fixed is not None:
@@ -125,31 +135,75 @@ def main():
         context = "\n".join(lines) if lines else "(none)"
         user = USER.format(prefixes=prefix_block(info["prefixes"]), context=context, shots=shots,
                            question=q["question"], entities=", ".join(f"<{e}>" for e in q["entities"]) or "(none)")
+        if progress:
+            key = sha(json.dumps([a.model, system, user, endpoint, q, a.team, variant, a.kg, bench,
+                                  a.budget, a.context, a.shots, COUNTER], sort_keys=True))
+            saved = progress.get(key)
+            if saved is not None and (llm.kind != "ollama" or compatible_completion(saved)):
+                rows.append(saved)
+                restored += 1
+                if (i + 1) % 25 == 0 and not a.cache_only:
+                    print(f"{i+1}/{len(qs)} questions, {restored} restored from disk", flush=True)
+                continue
         try:
-            gen = llm.generate(SYSTEM.format(kg=info["name"]), user, record=q)
+            gen = llm.cached(system, user) if a.cache_only else llm.generate(system, user, record=q)
+            if gen is None:
+                continue
+            consecutive_timeouts = 0
+        except requests.ReadTimeout as error:
+            if not a.resume or llm.kind != "ollama":
+                raise
+            pending.append(q["id"])
+            consecutive_timeouts += 1
+            print(f"Deferring {q['id']} after Ollama timed out. Its prediction is still pending.", flush=True)
+            if consecutive_timeouts >= 2:
+                raise SystemExit("Two successive generation requests timed out. Check Ollama and resume this stage.") from error
+            continue
+        except requests.RequestException as error:
+            raise SystemExit(f"Generation stopped at question {i+1}/{len(qs)} ({q['id']}): {error}") from error
         except BudgetExceeded as e:
+            if progress:
+                raise SystemExit(f"Run paused: {e}") from e
             print(f"stopped: {e}")
             break
         sparql = extract_sparql(gen["text"])
-        res = kg.query(sparql) if sparql else {"ok": False, "answers": [], "error": "no query in the answer"}
+        if sparql:
+            res = kg.cached(sparql) if a.cache_only else kg.query(sparql)
+            if res is None:
+                continue
+        else:
+            res = {"ok": False, "answers": [], "error": "no query in the answer"}
         rows.append({
             "id": q["id"], "question": q["question"], "team": a.team, "variant": variant, "context": a.context,
             "budget": a.budget, "model": a.model, "shots": a.shots, "kg": a.kg, "benchmark": bench,
             "context_lines": len(lines), "context_tokens": count_tokens(context), "token_counter": COUNTER,
             "prompt_tokens": gen.get("prompt_tokens"), "completion_tokens": gen.get("completion_tokens"),
+            "done_reason": gen.get("done_reason"), "max_output_tokens": gen.get("max_output_tokens"),
             "llm_seconds": gen.get("seconds"), "cached": gen.get("cached"),
             "pred_sparql": sparql, "raw": gen["text"][:4000],
             "ok": res["ok"], "error": res["error"], "answers": res["answers"][:2000],
             "gold_sparql": q["sparql"], "gold_answers": q["gold_answers"],
         })
-        if (i + 1) % 25 == 0:
-            print(f"{i + 1}/{len(qs)} questions, {time.time() - t_start:.0f}s")
-    write_jsonl(out, rows)
-    with open(out + ".context.json", "w") as f:       # what the model saw (shared lines only)
-        json.dump({"lines": fixed} if fixed is not None else {"per_question": a.context}, f)
-    print(f"{len(rows)} predictions -> {out}")
+        if progress:
+            progress.put(key, rows[-1])
+        if (i + 1) % 25 == 0 and not a.cache_only:
+            print(f"{i+1}/{len(qs)} questions, {restored} restored from disk, {time.time() - t_start:.0f}s", flush=True)
+    if progress:
+        progress.close()
     llm.close()
     kg.close()
+    if a.cache_only:
+        print(f"{len(rows)}/{len(qs)} completed predictions available for resume.")
+        return
+    if pending:
+        print(f"{len(rows)}/{len(qs)} saved; resume to retry: {', '.join(pending)}", flush=True)
+        raise SystemExit(75)
+    write_jsonl(out + ".tmp", rows)
+    with open(out + ".context.json.tmp", "w") as f:
+        json.dump({"lines": fixed} if fixed is not None else {"per_question": a.context}, f)
+    os.replace(out + ".context.json.tmp", out + ".context.json")
+    os.replace(out + ".tmp", out)
+    print(f"{len(rows)} predictions -> {out}")
 
 
 if __name__ == "__main__":

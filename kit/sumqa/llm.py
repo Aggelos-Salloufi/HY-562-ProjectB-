@@ -24,6 +24,18 @@ import requests
 from .cache import DiskCache
 from .common import sha
 
+# Output tokens only; the kit sets schema and context-window budgets separately.
+OLLAMA_MAX_OUTPUT = 2048
+
+
+def compatible_completion(row):
+    if row.get("max_output_tokens") == OLLAMA_MAX_OUTPUT:
+        return True
+    # Old runs had no output cap. A response that already ended below the
+    # new ceiling can be reused exactly as recorded.
+    return (row.get("max_output_tokens") is None and isinstance(row.get("completion_tokens"), int)
+            and row["completion_tokens"] < OLLAMA_MAX_OUTPUT)
+
 
 class BudgetExceeded(Exception):
     pass
@@ -43,12 +55,26 @@ class LLM:
     def close(self):
         self.cache.close()
 
+    def cached(self, system: str, user: str):
+        if self.kind == "mock":
+            return None
+        key = self._key(system, user)
+        hit = self.cache.get(key)
+        if hit is None and self.kind == "ollama":
+            legacy = self.cache.get(sha(self.spec + "\n" + system + "\n" + user))
+            if legacy is not None and compatible_completion(legacy):
+                hit = legacy
+        return {**hit, "cached": True} if hit is not None else None
+
+    def _key(self, system, user):
+        spec = self.spec if self.kind != "ollama" else f"{self.spec}/num_predict={OLLAMA_MAX_OUTPUT}"
+        return sha(spec + "\n" + system + "\n" + user)
+
     def generate(self, system: str, user: str, record: dict | None = None) -> dict:
         """Returns {"text", "prompt_tokens", "completion_tokens", "seconds", "cached"}."""
-        key = sha(self.spec + "\n" + system + "\n" + user)
-        hit = self.cache.get(key) if self.kind != "mock" else None
+        hit = self.cached(system, user)
         if hit is not None:
-            return {**hit, "cached": True}
+            return hit
         t0 = time.time()
         if self.kind == "ollama":
             out = self._ollama(system, user)
@@ -60,20 +86,28 @@ class LLM:
             raise ValueError(f"unknown model spec {self.spec}")
         out["seconds"] = round(time.time() - t0, 3)
         if self.kind != "mock":
-            self.cache.put(key, out)
+            self.cache.put(self._key(system, user), out)
         return {**out, "cached": False}
 
     # ------------------------------------------------------------ back-ends
     def _ollama(self, system, user):
         host = os.environ.get("OLLAMA_HOST", "http://localhost:11434")
-        r = requests.post(f"{host}/api/chat", timeout=600, json={
+        payload = {
             "model": self.model, "stream": False,
             "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
-            "options": {"temperature": 0, "seed": 562, "num_ctx": self.num_ctx}})
+            "options": {"temperature": 0, "seed": 562, "num_ctx": self.num_ctx, "num_predict": OLLAMA_MAX_OUTPUT}}
+        try:
+            r = requests.post(f"{host}/api/chat", timeout=(10, 120), json=payload)
+        except (requests.Timeout, requests.ConnectionError) as error:
+            print(f"Ollama connection interrupted ({type(error).__name__}). "
+                  "Retrying the same prompt once with a 5-minute read timeout.", flush=True)
+            time.sleep(2)
+            r = requests.post(f"{host}/api/chat", timeout=(10, 300), json=payload)
         r.raise_for_status()
         js = r.json()
         return {"text": js["message"]["content"], "prompt_tokens": js.get("prompt_eval_count"),
-                "completion_tokens": js.get("eval_count")}
+                "completion_tokens": js.get("eval_count"), "done_reason": js.get("done_reason"),
+                "max_output_tokens": OLLAMA_MAX_OUTPUT}
 
     def _openai(self, system, user):
         spent = self._spent()

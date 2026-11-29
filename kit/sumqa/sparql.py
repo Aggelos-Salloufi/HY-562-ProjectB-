@@ -49,6 +49,9 @@ class SparqlClient:
     def close(self):
         self._cache.close()
 
+    def cached(self, sparql: str):
+        return self._cache.get(sha(sparql))
+
     def query(self, sparql: str) -> dict:
         """Returns {"ok": bool, "answers": [..], "error": str|None, "seconds": float}."""
         key = sha(sparql)
