@@ -1,0 +1,14 @@
+{
+  "weak": [
+    "--context",
+    "summary",
+    "--summary",
+    "results/B1/orkg2023/weak.json"
+  ],
+  "strong": [
+    "--context",
+    "summary",
+    "--summary",
+    "results/B1/orkg2023/strong.json"
+  ]
+}
