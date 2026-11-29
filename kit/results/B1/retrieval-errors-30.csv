@@ -1,0 +1,1189 @@
+id,outcome,f1,question,pred_sparql,gold_sparql,error,wrong_property,wrong_direction,missing_join,hallucinated_iri,wrong_class,other,note
+sciqa-AQ1405,wrong,0.0,Which model has achieved the highest Entity F1 score on the SciERC benchmark dataset?,"PREFIX orkgr: <http://orkg.org/orkg/resource/>
+PREFIX orkgc: <http://orkg.org/orkg/class/>
+PREFIX orkgp: <http://orkg.org/orkg/predicate/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+SELECT DISTINCT ?model ?model_lbl (MAX(?value) AS ?score)
+WHERE {
+  {
+    SELECT ?model ?model_lbl ?value
+    WHERE {
+      ?dataset       a                orkgc:Dataset;
+                      rdfs:label       ?dataset_lbl.
+      FILTER (str(?dataset_lbl) = ""SciERC"")
+      ?benchmark      orkgp:HAS_DATASET       ?dataset;
+                      orkgp:HAS_EVALUATION    ?eval.
+      ?eval           orkgp:HAS_VALUE         ?value.
+      ?eval           orkgp:HAS_METRIC         ?metric.
+      ?metric          rdfs:label               ""Entity F1"".
+      ?cont         orkgp:HAS_BENCHMARK      ?benchmark.
+      ?cont      orkgp:HAS_MODEL          ?model.
+      ?model      rdfs:label               ?model_lbl.
+    }
+    ORDER BY DESC(?value)
+  }
+}
+GROUP BY ?model ?model_lbl","PREFIX orkgr: <http://orkg.org/orkg/resource/>
+PREFIX orkgc: <http://orkg.org/orkg/class/>
+PREFIX orkgp: <http://orkg.org/orkg/predicate/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+SELECT DISTINCT ?model ?model_lbl
+WHERE {
+  ?metric     a       orkgc:Metric;
+              rdfs:label  ?metric_lbl.
+  FILTER (str(?metric_lbl) = ""Entity F1"")
+  {
+    SELECT ?model ?model_lbl
+    WHERE {
+      ?dataset       a                orkgc:Dataset;
+                      rdfs:label       ?dataset_lbl.
+      FILTER (str(?dataset_lbl) = ""SciERC"")
+      ?benchmark      orkgp:HAS_DATASET       ?dataset;
+                      orkgp:HAS_EVALUATION    ?eval.
+      ?eval           orkgp:HAS_VALUE         ?value;
+                      orkgp:HAS_METRIC         ?metric.
+      ?cont         orkgp:HAS_BENCHMARK      ?benchmark;
+                    orkgp:HAS_MODEL          ?model.
+      ?model      rdfs:label               ?model_lbl.
+    }
+    ORDER BY DESC(?value)
+    LIMIT 1
+  }
+}",,,,,,,1,Groups scores by model and projects each maximum. The reference projects only the IRI and label of one top model. None of the nine returned values matched the two reference values.
+sciqa-AQ1505,error,0.0,Indicate the model that performed best in terms of Senseval 2 metric on the Supervised: benchmark dataset?,"PREFIX orkgr: <http://orkg.org/orkg/resource/>
+PREFIX orkgc: <http://orkg.org/orkg/class/>
+PREFIX orkgp: <http://orkg.org/orkg/predicate/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+SELECT DISTINCT ?model ?model_lbl (MAX(?value) AS ?score)
+WHERE {
+  {
+    SELECT ?model ?model_lbl ?value
+    WHERE {
+      ?dataset       a                orkgc:Dataset;
+                      rdfs:label       ?dataset_lbl.
+      FILTER (str(?dataset_lbl) = ""Supervised"")
+      ?benchmark      orkgp:HAS_DATASET       ?dataset;
+                      orkgp:HAS_EVALUATION    ?eval.
+      ?eval           orkgp:HAS_VALUE         ?value.
+      OPTIONAL {?eval           orkgp:HAS_METRIC         ?metric.
+               ?metric          rdfs:label               ?metric_lbl.
+               FILTER (str(?metric_lbl) = ""Senseval 2"")}
+      ?cont         orkgp:HAS_BENCHMARK      ?benchmark.
+      OPTIONAL {?cont      orkgp:HAS_MODEL          ?model.
+                ?model      rdfs:label               ?model_lbl.}
+    }
+    ORDER BY DESC(?value)
+  }
+}
+GROUP BY ?model ?model_lbl","PREFIX orkgr: <http://orkg.org/orkg/resource/>
+PREFIX orkgc: <http://orkg.org/orkg/class/>
+PREFIX orkgp: <http://orkg.org/orkg/predicate/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+SELECT DISTINCT ?model ?model_lbl
+WHERE {
+  ?metric     a       orkgc:Metric;
+              rdfs:label  ?metric_lbl.
+  FILTER (str(?metric_lbl) = ""Senseval 2"")
+  {
+    SELECT ?model ?model_lbl
+    WHERE {
+      ?dataset       a                orkgc:Dataset;
+                      rdfs:label       ?dataset_lbl.
+      FILTER (str(?dataset_lbl) = ""Supervised:"")
+      ?benchmark      orkgp:HAS_DATASET       ?dataset;
+                      orkgp:HAS_EVALUATION    ?eval.
+      ?eval           orkgp:HAS_VALUE         ?value;
+                      orkgp:HAS_METRIC         ?metric.
+      ?cont         orkgp:HAS_BENCHMARK      ?benchmark;
+                    orkgp:HAS_MODEL          ?model.
+      ?model      rdfs:label               ?model_lbl.
+    }
+    ORDER BY DESC(?value)
+    LIMIT 1
+  }
+}",timeout after 30s,,,,,,1,"Execution timed out at 30 s. The dataset filter also drops the colon in ""Supervised:"", makes the Senseval 2 constraint optional and computes per-model maxima without a top-one limit."
+sciqa-AQ0607,empty,0.0,What are the titles and IDs of research papers that include a benchmark for the Atari 2600 Bank Heist dataset?,"PREFIX orkgr: <http://orkg.org/orkg/resource/>
+PREFIX orkgc: <http://orkg.org/orkg/class/>
+PREFIX orkgp: <http://orkg.org/orkg/predicate/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+SELECT DISTINCT ?paper ?paper_title ?paper_id
+WHERE {
+  ?dataset       a                orkgc:Dataset;
+                  rdfs:label       ?dataset_lbl.
+  FILTER (str(?dataset_lbl) = ""Atari 2600 Bank Heist"")
+  ?benchmark      orkgp:HAS_DATASET       ?dataset;
+                  orkgp:HAS_EVALUATION    ?eval.
+  ?paper         orkgp:HAS_BENCHMARK      ?benchmark.
+  ?paper         rdfs:label               ?paper_title.
+  ?paper         orkgr:identifier         ?paper_id.
+}","PREFIX orkgr: <http://orkg.org/orkg/resource/>
+PREFIX orkgc: <http://orkg.org/orkg/class/>
+PREFIX orkgp: <http://orkg.org/orkg/predicate/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+SELECT DISTINCT ?paper ?paper_lbl
+WHERE {
+  ?dataset        a                orkgc:Dataset;
+                  rdfs:label       ?dataset_lbl.
+  FILTER (str(?dataset_lbl) = ""Atari 2600 Bank Heist"")
+  ?benchmark      orkgp:HAS_DATASET       ?dataset.
+  ?cont          orkgp:HAS_BENCHMARK      ?benchmark.
+  ?paper         orkgp:P31                ?cont;
+                 rdfs:label               ?paper_lbl.
+}",,1,,1,1,,,"Joins HAS_BENCHMARK directly to the supposed paper and requires orkgr:identifier, which never occurs as a predicate in this snapshot. Gold links paper to contribution via P31 and returns the paper IRI and label."
+sciqa-AQ1878,empty,0.0,Name the datasets that have been used for benchmarking in the Robot Navigation research problem?,"PREFIX orkgr: <http://orkg.org/orkg/resource/>
+PREFIX orkgc: <http://orkg.org/orkg/class/>
+PREFIX orkgp: <http://orkg.org/orkg/predicate/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+SELECT DISTINCT ?dataset ?dataset_lbl
+WHERE {
+  ?problem       a                orkgc:Problem;
+                  rdfs:label       ?problem_lbl.
+  FILTER (str(?problem_lbl) = ""Robot Navigation"")
+  ?benchmark      orkgp:HAS_PROBLEM       ?problem.
+  ?benchmark      orkgp:HAS_DATASET       ?dataset.
+  ?dataset       rdfs:label       ?dataset_lbl.
+}","PREFIX orkgr: <http://orkg.org/orkg/resource/>
+PREFIX orkgc: <http://orkg.org/orkg/class/>
+PREFIX orkgp: <http://orkg.org/orkg/predicate/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+SELECT DISTINCT ?dataset ?dataset_lbl
+WHERE {
+  ?problem       a                orkgc:Problem;
+                 rdfs:label       ?problem_lbl.  
+  FILTER (str(?problem_lbl) = ""Robot Navigation"")
+  ?dataset       a                orkgc:Dataset;
+                  rdfs:label       ?dataset_lbl.
+  ?benchmark      orkgp:HAS_DATASET       ?dataset.
+  ?cont           orkgp:HAS_BENCHMARK      ?benchmark;
+                  orkgp:P32                ?problem.
+}",,1,,1,1,,,"HAS_PROBLEM never occurs as a predicate in the snapshot. The Robot Navigation problem is linked by P32 from the contribution, which separately links to the benchmark."
+sciqa-AQ0554,empty,0.0,What are the titles and IDs of research papers that include a benchmark for the Oxford-IIIT Pets dataset?,"PREFIX orkgr: <http://orkg.org/orkg/resource/>
+PREFIX orkgc: <http://orkg.org/orkg/class/>
+PREFIX orkgp: <http://orkg.org/orkg/predicate/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+SELECT DISTINCT ?paper ?paper_title ?paper_id
+WHERE {
+  ?dataset       a                orkgc:Dataset;
+                  rdfs:label       ?dataset_lbl.
+  FILTER (str(?dataset_lbl) = ""Oxford-IIIT Pets"")
+  ?benchmark      orkgp:HAS_DATASET       ?dataset;
+                  orkgp:HAS_EVALUATION    ?eval.
+  ?paper         orkgp:HAS_BENCHMARK      ?benchmark.
+  ?paper         orkgp:P3                ?paper_title.
+  ?paper         orkgp:P15376            ?paper_id.
+}","PREFIX orkgr: <http://orkg.org/orkg/resource/>
+PREFIX orkgc: <http://orkg.org/orkg/class/>
+PREFIX orkgp: <http://orkg.org/orkg/predicate/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+SELECT DISTINCT ?paper ?paper_lbl
+WHERE {
+  ?dataset        a                orkgc:Dataset;
+                  rdfs:label       ?dataset_lbl.
+  FILTER (str(?dataset_lbl) = ""Oxford-IIIT Pets"")
+  ?benchmark      orkgp:HAS_DATASET       ?dataset.
+  ?cont          orkgp:HAS_BENCHMARK      ?benchmark.
+  ?paper         orkgp:P31                ?cont;
+                 rdfs:label               ?paper_lbl.
+}",,1,,1,,,,"Uses P3 and P15376 on the benchmark holder for title and ID. The Oxford-IIIT Pets reference traverses paper P31 contribution, reads rdfs:label, and returns the paper IRI itself."
+sciqa-AQ2064,partial,0.833,Provide a list of papers that have utilized the SAN (single) model and include the links to their code?,"PREFIX orkgr: <http://orkg.org/orkg/resource/>
+PREFIX orkgc: <http://orkg.org/orkg/class/>
+PREFIX orkgp: <http://orkg.org/orkg/predicate/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+SELECT DISTINCT ?paper ?paper_lbl ?code
+WHERE {
+  ?model    a            orkgc:Model;
+            rdfs:label    ?model_lbl.
+  FILTER (str(?model_lbl) = ""SAN (single)"")
+  ?paper      orkgp:HAS_MODEL          ?model;
+              orkgp:HAS_SOURCE_CODE    ?code.
+  ?paper      rdfs:label               ?paper_lbl.
+}","PREFIX orkgr: <http://orkg.org/orkg/resource/>
+PREFIX orkgc: <http://orkg.org/orkg/class/>
+PREFIX orkgp: <http://orkg.org/orkg/predicate/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+SELECT DISTINCT ?code
+WHERE {
+  ?model    a            orkgc:Model;
+            rdfs:label    ?model_lbl.
+  FILTER (str(?model_lbl) = ""SAN (single)"")
+  ?benchmark      orkgp:HAS_DATASET        ?dataset.
+  ?cont           orkgp:HAS_BENCHMARK      ?benchmark.
+  ?cont           orkgp:HAS_MODEL          ?model;
+                  orkgp:HAS_SOURCE_CODE    ?code.
+}",,,,1,,,1,Includes the SAN (single) contribution IRI and label in addition to the code URLs. The reference checks for a benchmark with a dataset and projects only the code.
+sciqa-AQ1388,partial,0.286,Which model has achieved the highest RE+ Micro F1 score on the CoNLL04 benchmark dataset?,"PREFIX orkgr: <http://orkg.org/orkg/resource/>
+PREFIX orkgc: <http://orkg.org/orkg/class/>
+PREFIX orkgp: <http://orkg.org/orkg/predicate/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+SELECT DISTINCT ?model ?model_lbl (MAX(?f1_score) AS ?score)
+WHERE {
+  {
+    SELECT ?model ?model_lbl ?f1_score
+    WHERE {
+      ?dataset       a                orkgc:Dataset;
+                      rdfs:label       ?dataset_lbl.
+      FILTER (str(?dataset_lbl) = ""CoNLL04"")
+      ?benchmark      orkgp:HAS_DATASET       ?dataset;
+                      orkgp:HAS_EVALUATION    ?eval.
+      ?eval           orkgp:HAS_VALUE         ?f1_score.
+      ?eval           orkgp:HAS_METRIC         ?metric.
+      ?metric          rdfs:label               ""RE+ Micro F1"".
+      ?cont         orkgp:HAS_BENCHMARK      ?benchmark.
+      ?cont      orkgp:HAS_MODEL          ?model.
+      ?model      rdfs:label               ?model_lbl.
+    }
+    ORDER BY DESC(?f1_score)
+  }
+}
+GROUP BY ?model ?model_lbl","PREFIX orkgr: <http://orkg.org/orkg/resource/>
+PREFIX orkgc: <http://orkg.org/orkg/class/>
+PREFIX orkgp: <http://orkg.org/orkg/predicate/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+SELECT DISTINCT ?model ?model_lbl
+WHERE {
+  ?metric     a       orkgc:Metric;
+              rdfs:label  ?metric_lbl.
+  FILTER (str(?metric_lbl) = ""RE+ Micro F1"")
+  {
+    SELECT ?model ?model_lbl
+    WHERE {
+      ?dataset       a                orkgc:Dataset;
+                      rdfs:label       ?dataset_lbl.
+      FILTER (str(?dataset_lbl) = ""CoNLL04"")
+      ?benchmark      orkgp:HAS_DATASET       ?dataset;
+                      orkgp:HAS_EVALUATION    ?eval.
+      ?eval           orkgp:HAS_VALUE         ?value;
+                      orkgp:HAS_METRIC         ?metric.
+      ?cont         orkgp:HAS_BENCHMARK      ?benchmark;
+                    orkgp:HAS_MODEL          ?model.
+      ?model      rdfs:label               ?model_lbl.
+    }
+    ORDER BY DESC(?value)
+    LIMIT 1
+  }
+}",,,,,,,1,Computes a RE+ Micro F1 maximum per model and returns scores without selecting one model. Twelve values were returned against the two values identifying Table-Sequence.
+sciqa-AQ1656,error,0.0,What is the best performing model benchmarking the Oxford-IIIT Pets dataset in terms of FLOPS metric?,"PREFIX orkgr: <http://orkg.org/orkg/resource/>
+PREFIX orkgc: <http://orkg.org/orkg/class/>
+PREFIX orkgp: <http://orkg.org/orkg/predicate/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+SELECT DISTINCT ?model ?model_lbl (MAX(?value) AS ?score)
+WHERE {
+  {
+    SELECT ?model ?model_lbl ?value
+    WHERE {
+      ?dataset       a                orkgc:Dataset;
+                      rdfs:label       ?dataset_lbl.
+      FILTER (str(?dataset_lbl) = ""Oxford-IIIT Pets"")
+      ?benchmark      orkgp:HAS_DATASET       ?dataset;
+                      orkgp:HAS_EVALUATION    ?eval.
+      ?eval           orkgp:HAS_VALUE         ?value.
+      OPTIONAL {?eval           orkgp:HAS_METRIC         ?metric.
+               ?metric          rdfs:label               ?metric_lbl.
+               FILTER (str(?metric_lbl) = ""FLOPS"")}.
+      ?cont         orkgp:HAS_BENCHMARK      ?benchmark.
+      OPTIONAL {?cont      orkgp:HAS_MODEL          ?model.
+                ?model      rdfs:label               ?model_lbl.}
+    }
+    ORDER BY DESC(?value)
+  }
+}
+GROUP BY ?model ?model_lbl","PREFIX orkgr: <http://orkg.org/orkg/resource/>
+PREFIX orkgc: <http://orkg.org/orkg/class/>
+PREFIX orkgp: <http://orkg.org/orkg/predicate/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+SELECT DISTINCT ?model ?model_lbl
+WHERE {
+  ?metric     a       orkgc:Metric;
+              rdfs:label  ?metric_lbl.
+  FILTER (str(?metric_lbl) = ""FLOPS"")
+  {
+    SELECT ?model ?model_lbl
+    WHERE {
+      ?dataset       a                orkgc:Dataset;
+                      rdfs:label       ?dataset_lbl.
+      FILTER (str(?dataset_lbl) = ""Oxford-IIIT Pets"")
+      ?benchmark      orkgp:HAS_DATASET       ?dataset;
+                      orkgp:HAS_EVALUATION    ?eval.
+      ?eval           orkgp:HAS_VALUE         ?value;
+                      orkgp:HAS_METRIC         ?metric.
+      ?cont         orkgp:HAS_BENCHMARK      ?benchmark;
+                    orkgp:HAS_MODEL          ?model.
+      ?model      rdfs:label               ?model_lbl.
+    }
+    ORDER BY DESC(?value)
+    LIMIT 1
+  }
+}",timeout after 30s,,,,,,1,"Execution timed out at 30 s. FLOPS and the model join are optional, and GROUP BY produces a score per model without the reference top-one limit."
+sciqa-AQ1752,error,0.0,Indicate the model that performed best in terms of Score metric on the Atari 2600 Montezuma's Revenge benchmark dataset?,"PREFIX orkgr: <http://orkg.org/orkg/resource/>
+PREFIX orkgc: <http://orkg.org/orkg/class/>
+PREFIX orkgp: <http://orkg.org/orkg/predicate/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+SELECT DISTINCT ?model ?model_lbl (MAX(?value) AS ?score)
+WHERE {
+  {
+    SELECT ?model ?model_lbl ?value
+    WHERE {
+      ?dataset       a                orkgc:Dataset;
+                      rdfs:label       ?dataset_lbl.
+      FILTER (str(?dataset_lbl) = ""Atari 2600 Montezuma's Revenge"")
+      ?benchmark      orkgp:HAS_DATASET       ?dataset;
+                      orkgp:HAS_EVALUATION    ?eval.
+      ?eval           orkgp:HAS_VALUE         ?value.
+      OPTIONAL {?eval           orkgp:HAS_METRIC         ?metric.
+               ?metric          rdfs:label               ?metric_lbl.}
+      ?cont         orkgp:HAS_BENCHMARK      ?benchmark.
+      OPTIONAL {?cont      orkgp:HAS_MODEL          ?model.
+                ?model      rdfs:label               ?model_lbl.}
+    }
+    ORDER BY DESC(?value)
+  }
+}
+GROUP BY ?model ?model_lbl","PREFIX orkgr: <http://orkg.org/orkg/resource/>
+PREFIX orkgc: <http://orkg.org/orkg/class/>
+PREFIX orkgp: <http://orkg.org/orkg/predicate/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+SELECT DISTINCT ?model ?model_lbl
+WHERE {
+  ?metric     a       orkgc:Metric;
+              rdfs:label  ?metric_lbl.
+  FILTER (str(?metric_lbl) = ""Score"")
+  {
+    SELECT ?model ?model_lbl
+    WHERE {
+      ?dataset       a                orkgc:Dataset;
+                      rdfs:label       ?dataset_lbl.
+      FILTER (str(?dataset_lbl) = ""Atari 2600 Montezuma's Revenge"")
+      ?benchmark      orkgp:HAS_DATASET       ?dataset;
+                      orkgp:HAS_EVALUATION    ?eval.
+      ?eval           orkgp:HAS_VALUE         ?value;
+                      orkgp:HAS_METRIC         ?metric.
+      ?cont         orkgp:HAS_BENCHMARK      ?benchmark;
+                    orkgp:HAS_MODEL          ?model.
+      ?model      rdfs:label               ?model_lbl.
+    }
+    ORDER BY DESC(?value)
+    LIMIT 1
+  }
+}",timeout after 30s,,,1,,,1,Execution timed out at 30 s. The optional metric label is never filtered to Score; a maximum per model also differs from selecting one model.
+sciqa-AQ2292,partial,0.971,Provide a list of papers that have utilized the C51 noop model and include the links to their code?,"PREFIX orkgr: <http://orkg.org/orkg/resource/>
+PREFIX orkgc: <http://orkg.org/orkg/class/>
+PREFIX orkgp: <http://orkg.org/orkg/predicate/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+SELECT DISTINCT ?paper ?paper_lbl ?code
+WHERE {
+  ?model    a            orkgc:Model;
+            rdfs:label    ?model_lbl.
+  FILTER (str(?model_lbl) = ""C51 noop"")
+  ?paper      orkgp:HAS_MODEL          ?model;
+              orkgp:HAS_SOURCE_CODE    ?code.
+}","PREFIX orkgr: <http://orkg.org/orkg/resource/>
+PREFIX orkgc: <http://orkg.org/orkg/class/>
+PREFIX orkgp: <http://orkg.org/orkg/predicate/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+SELECT DISTINCT ?code
+WHERE {
+  ?model    a            orkgc:Model;
+            rdfs:label    ?model_lbl.
+  FILTER (str(?model_lbl) = ""C51 noop"")
+  ?benchmark      orkgp:HAS_DATASET        ?dataset.
+  ?cont           orkgp:HAS_BENCHMARK      ?benchmark.
+  ?cont           orkgp:HAS_MODEL          ?model;
+                  orkgp:HAS_SOURCE_CODE    ?code.
+}",,,,1,,,1,All 17 reference code URLs are present plus a contribution IRI. The prediction projects the subject of HAS_MODEL and omits the benchmark/dataset joins.
+sciqa-AQ1810,error,0.0,What is the best performing model benchmarking the ImageNet ReaL dataset in terms of Params metric?,"PREFIX orkgr: <http://orkg.org/orkg/resource/>
+PREFIX orkgc: <http://orkg.org/orkg/class/>
+PREFIX orkgp: <http://orkg.org/orkg/predicate/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+SELECT DISTINCT ?model ?model_lbl (MAX(?value) AS ?score)
+WHERE {
+  {
+    SELECT ?model ?model_lbl ?value
+    WHERE {
+      ?dataset       a                orkgc:Dataset;
+                      rdfs:label       ?dataset_lbl.
+      FILTER (str(?dataset_lbl) = ""ImageNet ReaL"")
+      ?benchmark      orkgp:HAS_DATASET       ?dataset;
+                      orkgp:HAS_EVALUATION    ?eval.
+      ?eval           orkgp:HAS_VALUE         ?value.
+      OPTIONAL {?eval           orkgp:HAS_METRIC         ?metric.
+               ?metric          rdfs:label               ?metric_lbl.
+               FILTER (str(?metric_lbl) = ""Params"")}
+      ?cont         orkgp:HAS_BENCHMARK      ?benchmark.
+      OPTIONAL {?cont      orkgp:HAS_MODEL          ?model.
+                ?model      rdfs:label               ?model_lbl.}
+    }
+    ORDER BY DESC(?value)
+  }
+}
+GROUP BY ?model ?model_lbl","PREFIX orkgr: <http://orkg.org/orkg/resource/>
+PREFIX orkgc: <http://orkg.org/orkg/class/>
+PREFIX orkgp: <http://orkg.org/orkg/predicate/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+SELECT DISTINCT ?model ?model_lbl
+WHERE {
+  ?metric     a       orkgc:Metric;
+              rdfs:label  ?metric_lbl.
+  FILTER (str(?metric_lbl) = ""Params"")
+  {
+    SELECT ?model ?model_lbl
+    WHERE {
+      ?dataset       a                orkgc:Dataset;
+                      rdfs:label       ?dataset_lbl.
+      FILTER (str(?dataset_lbl) = ""ImageNet ReaL"")
+      ?benchmark      orkgp:HAS_DATASET       ?dataset;
+                      orkgp:HAS_EVALUATION    ?eval.
+      ?eval           orkgp:HAS_VALUE         ?value;
+                      orkgp:HAS_METRIC         ?metric.
+      ?cont         orkgp:HAS_BENCHMARK      ?benchmark;
+                    orkgp:HAS_MODEL          ?model.
+      ?model      rdfs:label               ?model_lbl.
+    }
+    ORDER BY DESC(?value)
+    LIMIT 1
+  }
+}",timeout after 30s,,,,,,1,"Execution timed out at 30 s. Params appears only inside OPTIONAL, and the outer query aggregates per model instead of selecting the top one."
+sciqa-AQ1415,partial,0.8,What is the best performing model benchmarking the 200k Short Texts for Humor Detection dataset in terms of F1-score metric?,"PREFIX orkgr: <http://orkg.org/orkg/resource/>
+PREFIX orkgc: <http://orkg.org/orkg/class/>
+PREFIX orkgp: <http://orkg.org/orkg/predicate/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+SELECT DISTINCT ?model ?model_lbl (MAX(?f1_score) AS ?best_f1_score)
+WHERE {
+  {
+    SELECT ?model ?model_lbl ?f1_score
+    WHERE {
+      ?dataset       a                orkgc:Dataset;
+                      rdfs:label       ?dataset_lbl.
+      FILTER (str(?dataset_lbl) = ""200k Short Texts for Humor Detection"")
+      ?benchmark      orkgp:HAS_DATASET       ?dataset;
+                      orkgp:HAS_EVALUATION    ?eval.
+      ?eval           orkgp:HAS_METRIC         ?metric.
+      ?metric          rdfs:label               ""F1-score"".
+      ?eval           orkgp:HAS_VALUE         ?f1_score.
+      ?cont         orkgp:HAS_BENCHMARK      ?benchmark.
+      OPTIONAL {?cont      orkgp:HAS_MODEL          ?model.
+                ?model      rdfs:label               ?model_lbl.}
+    }
+    ORDER BY DESC(?f1_score)
+  }
+}
+GROUP BY ?model ?model_lbl","PREFIX orkgr: <http://orkg.org/orkg/resource/>
+PREFIX orkgc: <http://orkg.org/orkg/class/>
+PREFIX orkgp: <http://orkg.org/orkg/predicate/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+SELECT DISTINCT ?model ?model_lbl
+WHERE {
+  ?metric     a       orkgc:Metric;
+              rdfs:label  ?metric_lbl.
+  FILTER (str(?metric_lbl) = ""F1-score"")
+  {
+    SELECT ?model ?model_lbl
+    WHERE {
+      ?dataset       a                orkgc:Dataset;
+                      rdfs:label       ?dataset_lbl.
+      FILTER (str(?dataset_lbl) = ""200k Short Texts for Humor Detection"")
+      ?benchmark      orkgp:HAS_DATASET       ?dataset;
+                      orkgp:HAS_EVALUATION    ?eval.
+      ?eval           orkgp:HAS_VALUE         ?value;
+                      orkgp:HAS_METRIC         ?metric.
+      ?cont         orkgp:HAS_BENCHMARK      ?benchmark;
+                    orkgp:HAS_MODEL          ?model.
+      ?model      rdfs:label               ?model_lbl.
+    }
+    ORDER BY DESC(?value)
+    LIMIT 1
+  }
+}",,,,,,,1,The predicted answer contains the correct XLNet model and label plus the unrequested numeric score 0.920. That extra projection makes the answer partial.
+sciqa-AQ0452,empty,0.0,What are the titles and IDs of research papers that include a benchmark for the PubMedQA dataset?,"PREFIX orkgr: <http://orkg.org/orkg/resource/>
+PREFIX orkgc: <http://orkg.org/orkg/class/>
+PREFIX orkgp: <http://orkg.org/orkg/predicate/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+SELECT DISTINCT ?paper ?paper_title ?paper_id
+WHERE {
+  ?dataset       a                orkgc:Dataset;
+                  rdfs:label       ?dataset_lbl.
+  FILTER (str(?dataset_lbl) = ""PubMedQA"")
+  ?benchmark      orkgp:HAS_DATASET       ?dataset;
+                  orkgp:HAS_EVALUATION    ?eval.
+  ?paper         orkgp:HAS_BENCHMARK      ?benchmark.
+  ?paper         orkgp:P15338            ?paper_title.
+  ?paper         orkgp:P15376            ?paper_id.
+}","PREFIX orkgr: <http://orkg.org/orkg/resource/>
+PREFIX orkgc: <http://orkg.org/orkg/class/>
+PREFIX orkgp: <http://orkg.org/orkg/predicate/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+SELECT DISTINCT ?paper ?paper_lbl
+WHERE {
+  ?dataset        a                orkgc:Dataset;
+                  rdfs:label       ?dataset_lbl.
+  FILTER (str(?dataset_lbl) = ""PubMedQA"")
+  ?benchmark      orkgp:HAS_DATASET       ?dataset.
+  ?cont          orkgp:HAS_BENCHMARK      ?benchmark.
+  ?paper         orkgp:P31                ?cont;
+                 rdfs:label               ?paper_lbl.
+}",,1,,1,,,,Requires P15338 and P15376 on a contribution treated as a paper. PubMedQA gold uses P31 to reach the paper and returns its IRI and rdfs:label.
+sciqa-AQ0424,empty,0.0,List the title and ID of research papers that contain a benchmark over the WMT2014 German-English dataset?,"PREFIX orkgr: <http://orkg.org/orkg/resource/>
+PREFIX orkgc: <http://orkg.org/orkg/class/>
+PREFIX orkgp: <http://orkg.org/orkg/predicate/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+SELECT DISTINCT ?paper_title ?paper_id
+WHERE {
+  ?dataset       a                orkgc:Dataset;
+                  rdfs:label       ?dataset_lbl.
+  FILTER (str(?dataset_lbl) = ""WMT2014 German-English"")
+  ?benchmark      orkgp:HAS_DATASET       ?dataset;
+                  orkgp:HAS_EVALUATION    ?eval.
+  ?paper         orkgp:HAS_BENCHMARK      ?benchmark.
+  ?paper         orkgp:P3                 ?paper_title;
+                  orkgp:P35074         ?paper_id.
+}","PREFIX orkgr: <http://orkg.org/orkg/resource/>
+PREFIX orkgc: <http://orkg.org/orkg/class/>
+PREFIX orkgp: <http://orkg.org/orkg/predicate/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+SELECT DISTINCT ?paper ?paper_lbl
+WHERE {
+  ?dataset        a                orkgc:Dataset;
+                  rdfs:label       ?dataset_lbl.
+  FILTER (str(?dataset_lbl) = ""WMT2014 German-English"")
+  ?benchmark      orkgp:HAS_DATASET       ?dataset.
+  ?cont          orkgp:HAS_BENCHMARK      ?benchmark.
+  ?paper         orkgp:P31                ?cont;
+                 rdfs:label               ?paper_lbl.
+}",,1,,1,,,,Projects P3 and P35074 values on the benchmark holder. Gold links the paper to that contribution via P31 and projects the paper and its label.
+sciqa-AQ1376,error,0.0,Which model has achieved the highest F1 score score on the Penn Treebank benchmark dataset?,"PREFIX orkgr: <http://orkg.org/orkg/resource/>
+PREFIX orkgc: <http://orkg.org/orkg/class/>
+PREFIX orkgp: <http://orkg.org/orkg/predicate/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+SELECT DISTINCT ?model ?model_lbl (MAX(?f1_score) AS ?highest_f1_score)
+WHERE {
+  ?dataset       a                orkgc:Dataset;
+                  rdfs:label       ?dataset_lbl.
+  FILTER (str(?dataset_lbl) = ""Penn Treebank"")
+  ?benchmark      orkgp:HAS_DATASET       ?dataset;
+                  orkgp:HAS_EVALUATION    ?eval.
+  ?eval           orkgp:HAS_VALUE         ?f1_score.
+  ?eval           orkgp:HAS_METRIC         ?metric.
+  ?metric          rdfs:label               ""F1-score"".
+  ?cont         orkgp:HAS_BENCHMARK      ?benchmark.
+  ?cont      orkgp:HAS_MODEL          ?model.
+  ?model      rdfs:label               ?model_lbl.
+}","PREFIX orkgr: <http://orkg.org/orkg/resource/>
+PREFIX orkgc: <http://orkg.org/orkg/class/>
+PREFIX orkgp: <http://orkg.org/orkg/predicate/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+SELECT DISTINCT ?model ?model_lbl
+WHERE {
+  ?metric     a       orkgc:Metric;
+              rdfs:label  ?metric_lbl.
+  FILTER (str(?metric_lbl) = ""F1 score"")
+  {
+    SELECT ?model ?model_lbl
+    WHERE {
+      ?dataset       a                orkgc:Dataset;
+                      rdfs:label       ?dataset_lbl.
+      FILTER (str(?dataset_lbl) = ""Penn Treebank"")
+      ?benchmark      orkgp:HAS_DATASET       ?dataset;
+                      orkgp:HAS_EVALUATION    ?eval.
+      ?eval           orkgp:HAS_VALUE         ?value;
+                      orkgp:HAS_METRIC         ?metric.
+      ?cont         orkgp:HAS_BENCHMARK      ?benchmark;
+                    orkgp:HAS_MODEL          ?model.
+      ?model      rdfs:label               ?model_lbl.
+    }
+    ORDER BY DESC(?value)
+    LIMIT 1
+  }
+}","SyntaxError: error at 20:2: expected one of The SELECT contains a variable that is unbound, [_]",,,,,,1,Oxigraph rejected the aggregate projection: MAX is mixed with ungrouped model variables. The literal F1-score also differs from the reference F1 score.
+sciqa-AQ1537,error,0.0,What is the name of the top performing model in terms of Number of params score when benchmarked on the Penn Treebank (Character Level) dataset?,"PREFIX orkgr: <http://orkg.org/orkg/resource/>
+PREFIX orkgc: <http://orkg.org/orkg/class/>
+PREFIX orkgp: <http://orkg.org/orkg/predicate/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+SELECT DISTINCT ?model ?model_lbl (MAX(?value) AS ?score)
+WHERE {
+  {
+    SELECT ?model ?model_lbl ?value
+    WHERE {
+      ?dataset       a                orkgc:Dataset;
+                      rdfs:label       ?dataset_lbl.
+      FILTER (str(?dataset_lbl) = ""Penn Treebank (Character Level)"")
+      ?benchmark      orkgp:HAS_DATASET       ?dataset;
+                      orkgp:HAS_EVALUATION    ?eval.
+      ?eval           orkgp:HAS_VALUE         ?value.
+      OPTIONAL {?eval           orkgp:HAS_METRIC         ?metric.
+               ?metric          rdfs:label               ?metric_lbl.
+               FILTER (str(?metric_lbl) = ""Number of params"")}
+      ?cont         orkgp:HAS_BENCHMARK      ?benchmark.
+      OPTIONAL {?cont      orkgp:HAS_MODEL          ?model.
+                ?model      rdfs:label               ?model_lbl.}
+    }
+    ORDER BY DESC(?value)
+  }
+}
+GROUP BY ?model ?model_lbl","PREFIX orkgr: <http://orkg.org/orkg/resource/>
+PREFIX orkgc: <http://orkg.org/orkg/class/>
+PREFIX orkgp: <http://orkg.org/orkg/predicate/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+SELECT DISTINCT ?model ?model_lbl
+WHERE {
+  ?metric     a       orkgc:Metric;
+              rdfs:label  ?metric_lbl.
+  FILTER (str(?metric_lbl) = ""Number of params"")
+  {
+    SELECT ?model ?model_lbl
+    WHERE {
+      ?dataset       a                orkgc:Dataset;
+                      rdfs:label       ?dataset_lbl.
+      FILTER (str(?dataset_lbl) = ""Penn Treebank (Character Level)"")
+      ?benchmark      orkgp:HAS_DATASET       ?dataset;
+                      orkgp:HAS_EVALUATION    ?eval.
+      ?eval           orkgp:HAS_VALUE         ?value;
+                      orkgp:HAS_METRIC         ?metric.
+      ?cont         orkgp:HAS_BENCHMARK      ?benchmark;
+                    orkgp:HAS_MODEL          ?model.
+      ?model      rdfs:label               ?model_lbl.
+    }
+    ORDER BY DESC(?value)
+    LIMIT 1
+  }
+}",timeout after 30s,,,,,,1,"Execution timed out at 30 s. The Number of params test is optional, and the per-model aggregation does not enforce the reference top-one selection."
+sciqa-AQ1802,error,0.0,Which model has achieved the highest Accuracy score on the Reuters En-De benchmark dataset?,"PREFIX orkgr: <http://orkg.org/orkg/resource/>
+PREFIX orkgc: <http://orkg.org/orkg/class/>
+PREFIX orkgp: <http://orkg.org/orkg/predicate/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+SELECT DISTINCT ?model ?model_lbl (MAX(?accuracy) AS ?highest_accuracy)
+WHERE {
+  ?dataset       a                orkgc:Dataset;
+                  rdfs:label       ?dataset_lbl.
+  FILTER (str(?dataset_lbl) = ""Reuters En-De"")
+  ?benchmark      orkgp:HAS_DATASET       ?dataset;
+                  orkgp:HAS_EVALUATION    ?eval.
+  ?eval           orkgp:HAS_VALUE         ?accuracy.
+  ?cont         orkgp:HAS_BENCHMARK      ?benchmark.
+  ?cont      orkgp:HAS_MODEL          ?model.
+  ?model      rdfs:label               ?model_lbl.
+}
+ORDER BY DESC(?highest_accuracy)
+LIMIT 1","PREFIX orkgr: <http://orkg.org/orkg/resource/>
+PREFIX orkgc: <http://orkg.org/orkg/class/>
+PREFIX orkgp: <http://orkg.org/orkg/predicate/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+SELECT DISTINCT ?model ?model_lbl
+WHERE {
+  ?metric     a       orkgc:Metric;
+              rdfs:label  ?metric_lbl.
+  FILTER (str(?metric_lbl) = ""Accuracy"")
+  {
+    SELECT ?model ?model_lbl
+    WHERE {
+      ?dataset       a                orkgc:Dataset;
+                      rdfs:label       ?dataset_lbl.
+      FILTER (str(?dataset_lbl) = ""Reuters En-De"")
+      ?benchmark      orkgp:HAS_DATASET       ?dataset;
+                      orkgp:HAS_EVALUATION    ?eval.
+      ?eval           orkgp:HAS_VALUE         ?value;
+                      orkgp:HAS_METRIC         ?metric.
+      ?cont         orkgp:HAS_BENCHMARK      ?benchmark;
+                    orkgp:HAS_MODEL          ?model.
+      ?model      rdfs:label               ?model_lbl.
+    }
+    ORDER BY DESC(?value)
+    LIMIT 1
+  }
+}","SyntaxError: error at 20:8: expected one of LANGDIR, MINUTES, REPLACE, SECONDS, STRENDS, STRLANG, STRUUID, SUBJECT, The SELECT contains a variable that is unbound, ['0'..='9'], [_], hasLang, isBLANK",,,1,,,1,Oxigraph rejected MAX with ungrouped model variables. The evaluation value is called accuracy without joining HAS_METRIC to the metric labeled Accuracy.
+sciqa-AQ0536,empty,0.0,"Provide a list of research paper titles and IDs that have benchmarked models on the Walker, walk (DMControl100k) dataset?","PREFIX orkgr: <http://orkg.org/orkg/resource/>
+PREFIX orkgc: <http://orkg.org/orkg/class/>
+PREFIX orkgp: <http://orkg.org/orkg/predicate/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+SELECT DISTINCT ?paper_title ?paper_id
+WHERE {
+  ?dataset       a                orkgc:Dataset;
+                  rdfs:label       ?dataset_lbl.
+  FILTER (str(?dataset_lbl) = ""Walker, walk (DMControl100k)"")
+  ?benchmark      orkgp:HAS_DATASET       ?dataset;
+                  orkgp:HAS_EVALUATION    ?eval.
+  ?paper         orkgp:HAS_BENCHMARK      ?benchmark.
+  ?paper         rdfs:label               ?paper_title;
+                  orkgp:P15330         ?paper_id.
+}","PREFIX orkgr: <http://orkg.org/orkg/resource/>
+PREFIX orkgc: <http://orkg.org/orkg/class/>
+PREFIX orkgp: <http://orkg.org/orkg/predicate/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+SELECT DISTINCT ?paper ?paper_lbl
+WHERE {
+  ?dataset        a                orkgc:Dataset;
+                  rdfs:label       ?dataset_lbl.
+  FILTER (str(?dataset_lbl) = ""Walker, walk (DMControl100k)"")
+  ?benchmark      orkgp:HAS_DATASET       ?dataset.
+  ?cont          orkgp:HAS_BENCHMARK      ?benchmark.
+  ?paper         orkgp:P31                ?cont;
+                 rdfs:label               ?paper_lbl.
+}",,1,,1,,,,Requires P15330 as an ID on the benchmark holder. The Walker reference returns the paper IRI and label after joining the paper to the contribution by P31.
+sciqa-AQ0498,empty,0.0,Provide a list of research paper titles and IDs that have benchmarked models on the WikiText-2 dataset?,"PREFIX orkgr: <http://orkg.org/orkg/resource/>
+PREFIX orkgc: <http://orkg.org/orkg/class/>
+PREFIX orkgp: <http://orkg.org/orkg/predicate/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+SELECT DISTINCT ?paper ?paper_title ?paper_id
+WHERE {
+  ?dataset       a                orkgc:Dataset;
+                  rdfs:label       ?dataset_lbl.
+  FILTER (str(?dataset_lbl) = ""WikiText-2"")
+  ?benchmark      orkgp:HAS_DATASET       ?dataset;
+                  orkgp:HAS_EVALUATION    ?eval.
+  ?paper         orkgp:HAS_BENCHMARK      ?benchmark.
+  ?paper         orkgp:P22054            ?paper_title.
+  ?paper         orkgp:P3               ?paper_id.
+}","PREFIX orkgr: <http://orkg.org/orkg/resource/>
+PREFIX orkgc: <http://orkg.org/orkg/class/>
+PREFIX orkgp: <http://orkg.org/orkg/predicate/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+SELECT DISTINCT ?paper ?paper_lbl
+WHERE {
+  ?dataset        a                orkgc:Dataset;
+                  rdfs:label       ?dataset_lbl.
+  FILTER (str(?dataset_lbl) = ""WikiText-2"")
+  ?benchmark      orkgp:HAS_DATASET       ?dataset.
+  ?cont          orkgp:HAS_BENCHMARK      ?benchmark.
+  ?paper         orkgp:P31                ?cont;
+                 rdfs:label               ?paper_lbl.
+}",,1,,1,,,,Reads P22054 and P3 values from the benchmark holder. WikiText-2 gold instead follows P31 from the paper to the contribution and returns the paper IRI and label.
+sciqa-AQ2446,partial,0.857,Provide a list of papers that have utilized the Shake-Shake (SAM) model and include the links to their code?,"PREFIX orkgr: <http://orkg.org/orkg/resource/>
+PREFIX orkgc: <http://orkg.org/orkg/class/>
+PREFIX orkgp: <http://orkg.org/orkg/predicate/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+SELECT DISTINCT ?paper ?paper_lbl ?code
+WHERE {
+  ?model    a            orkgc:Model;
+            rdfs:label    ?model_lbl.
+  FILTER (str(?model_lbl) = ""Shake-Shake (SAM)"")
+  ?paper      orkgp:HAS_MODEL          ?model;
+              orkgp:HAS_SOURCE_CODE    ?code.
+  ?paper      rdfs:label               ?paper_lbl.
+}","PREFIX orkgr: <http://orkg.org/orkg/resource/>
+PREFIX orkgc: <http://orkg.org/orkg/class/>
+PREFIX orkgp: <http://orkg.org/orkg/predicate/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+SELECT DISTINCT ?code
+WHERE {
+  ?model    a            orkgc:Model;
+            rdfs:label    ?model_lbl.
+  FILTER (str(?model_lbl) = ""Shake-Shake (SAM)"")
+  ?benchmark      orkgp:HAS_DATASET        ?dataset.
+  ?cont           orkgp:HAS_BENCHMARK      ?benchmark.
+  ?cont           orkgp:HAS_MODEL          ?model;
+                  orkgp:HAS_SOURCE_CODE    ?code.
+}",,,,1,,,1,Adds the Shake-Shake (SAM) contribution IRI and label to the six gold code values. The benchmark/dataset joins are also absent.
+sciqa-AQ2376,partial,0.833,Provide a list of papers that have utilized the ANODE model and include the links to their code?,"PREFIX orkgr: <http://orkg.org/orkg/resource/>
+PREFIX orkgc: <http://orkg.org/orkg/class/>
+PREFIX orkgp: <http://orkg.org/orkg/predicate/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+SELECT DISTINCT ?paper ?paper_lbl ?code
+WHERE {
+  ?model    a            orkgc:Model;
+            rdfs:label    ?model_lbl.
+  FILTER (str(?model_lbl) = ""ANODE"")
+  ?paper      orkgp:HAS_MODEL          ?model;
+              orkgp:HAS_SOURCE_CODE    ?code.
+  ?paper      rdfs:label               ?paper_lbl.
+}","PREFIX orkgr: <http://orkg.org/orkg/resource/>
+PREFIX orkgc: <http://orkg.org/orkg/class/>
+PREFIX orkgp: <http://orkg.org/orkg/predicate/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+SELECT DISTINCT ?code
+WHERE {
+  ?model    a            orkgc:Model;
+            rdfs:label    ?model_lbl.
+  FILTER (str(?model_lbl) = ""ANODE"")
+  ?benchmark      orkgp:HAS_DATASET        ?dataset.
+  ?cont           orkgp:HAS_BENCHMARK      ?benchmark.
+  ?cont           orkgp:HAS_MODEL          ?model;
+                  orkgp:HAS_SOURCE_CODE    ?code.
+}",,,,1,,,1,Returns the ANODE contribution IRI and label alongside the five gold code values. The reference restricts to benchmarked contributions and projects only code.
+sciqa-AQ0566,empty,0.0,"Give me a list of research papers along with their titles and IDs, that have performed benchmarks on the MLDoc Zero-Shot English-to-Russian dataset?","PREFIX orkgr: <http://orkg.org/orkg/resource/>
+PREFIX orkgc: <http://orkg.org/orkg/class/>
+PREFIX orkgp: <http://orkg.org/orkg/predicate/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+SELECT DISTINCT ?paper ?title ?paper_id
+WHERE {
+  ?dataset       a                orkgc:Dataset;
+                  rdfs:label       ?dataset_lbl.
+  FILTER (str(?dataset_lbl) = ""MLDoc Zero-Shot English-to-Russian"")
+  ?benchmark      orkgp:HAS_DATASET       ?dataset;
+                  orkgp:HAS_EVALUATION    ?eval.
+  ?paper         orkgp:HAS_BENCHMARK      ?benchmark.
+  ?paper         rdfs:label             ?title.
+  ?paper         orkgr:identifier       ?paper_id.
+}","PREFIX orkgr: <http://orkg.org/orkg/resource/>
+PREFIX orkgc: <http://orkg.org/orkg/class/>
+PREFIX orkgp: <http://orkg.org/orkg/predicate/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+SELECT DISTINCT ?paper ?paper_lbl
+WHERE {
+  ?dataset        a                orkgc:Dataset;
+                  rdfs:label       ?dataset_lbl.
+  FILTER (str(?dataset_lbl) = ""MLDoc Zero-Shot English-to-Russian"")
+  ?benchmark      orkgp:HAS_DATASET       ?dataset.
+  ?cont          orkgp:HAS_BENCHMARK      ?benchmark.
+  ?paper         orkgp:P31                ?cont;
+                 rdfs:label               ?paper_lbl.
+}",,1,,1,1,,,"Requires orkgr:identifier, absent from the predicate counts. It also omits the P31 link that identifies which MLDoc paper owns the contribution."
+sciqa-AQ1854,empty,0.0,What are the most commonly used benchmark datasets for the Joint Entity and Relation Extraction research field?,"PREFIX orkgr: <http://orkg.org/orkg/resource/>
+PREFIX orkgc: <http://orkg.org/orkg/class/>
+PREFIX orkgp: <http://orkg.org/orkg/predicate/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+SELECT ?dataset ?dataset_lbl (COUNT(?benchmark) AS ?count)
+WHERE {
+  ?field a orkgc:ResearchField;
+         rdfs:label ""Joint Entity and Relation Extraction"".
+  ?benchmark orkgp:P30 ?field;
+             orkgp:HAS_DATASET ?dataset.
+  ?dataset rdfs:label ?dataset_lbl.
+}
+GROUP BY ?dataset ?dataset_lbl
+ORDER BY DESC(?count)
+LIMIT 1","PREFIX orkgr: <http://orkg.org/orkg/resource/>
+PREFIX orkgc: <http://orkg.org/orkg/class/>
+PREFIX orkgp: <http://orkg.org/orkg/predicate/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+SELECT DISTINCT ?dataset ?dataset_lbl
+WHERE {
+  ?problem       a                orkgc:Problem;
+                 rdfs:label       ?problem_lbl.  
+  FILTER (str(?problem_lbl) = ""Joint Entity and Relation Extraction"")
+  ?dataset       a                orkgc:Dataset;
+                  rdfs:label       ?dataset_lbl.
+  ?benchmark      orkgp:HAS_DATASET       ?dataset.
+  ?cont           orkgp:HAS_BENCHMARK      ?benchmark;
+                  orkgp:P32                ?problem.
+}",,1,,1,,1,1,"Treats Joint Entity and Relation Extraction as ResearchField and connects it directly via P30. Gold uses Problem, contribution P32 problem and contribution HAS_BENCHMARK benchmark; it projects no count."
+sciqa-AQ2071,empty,0.0,Can you provide links to code used in papers that benchmark the FG fine-grained gate model?,"PREFIX orkgr: <http://orkg.org/orkg/resource/>
+PREFIX orkgc: <http://orkg.org/orkg/class/>
+PREFIX orkgp: <http://orkg.org/orkg/predicate/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+SELECT DISTINCT ?code
+WHERE {
+  ?model    a            orkgc:Model;
+            rdfs:label    ?model_lbl.
+  FILTER (str(?model_lbl) = ""FG fine-grained gate model"")
+  ?benchmark      orkgp:HAS_DATASET        ?dataset.
+  ?cont           orkgp:HAS_BENCHMARK      ?benchmark.
+  ?cont           orkgp:HAS_MODEL          ?model;
+                  orkgp:HAS_SOURCE_CODE    ?code.
+}","PREFIX orkgr: <http://orkg.org/orkg/resource/>
+PREFIX orkgc: <http://orkg.org/orkg/class/>
+PREFIX orkgp: <http://orkg.org/orkg/predicate/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+SELECT DISTINCT ?code
+WHERE {
+  ?model    a            orkgc:Model;
+            rdfs:label    ?model_lbl.
+  FILTER (str(?model_lbl) = ""FG fine-grained gate"")
+  ?benchmark      orkgp:HAS_DATASET        ?dataset.
+  ?cont           orkgp:HAS_BENCHMARK      ?benchmark.
+  ?cont           orkgp:HAS_MODEL          ?model;
+                  orkgp:HAS_SOURCE_CODE    ?code.
+}",,,,,,,1,"The graph pattern matches the reference apart from the label literal: the prediction adds the word ""model"" to ""FG fine-grained gate"". The exact comparison returns no code link."
+sciqa-AQ0570,empty,0.0,What are the titles and IDs of research papers that include a benchmark for the WSC dataset?,"PREFIX orkgr: <http://orkg.org/orkg/resource/>
+PREFIX orkgc: <http://orkg.org/orkg/class/>
+PREFIX orkgp: <http://orkg.org/orkg/predicate/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+SELECT DISTINCT ?paper ?paper_title ?paper_id
+WHERE {
+  ?dataset       a                orkgc:Dataset;
+                  rdfs:label       ?dataset_lbl.
+  FILTER (str(?dataset_lbl) = ""WSC"")
+  ?benchmark      orkgp:HAS_DATASET       ?dataset;
+                  orkgp:HAS_EVALUATION    ?eval.
+  ?paper         orkgp:HAS_BENCHMARK      ?benchmark.
+  ?paper         rdfs:label               ?paper_title.
+  ?paper         orkgr:identifier         ?paper_id.
+}","PREFIX orkgr: <http://orkg.org/orkg/resource/>
+PREFIX orkgc: <http://orkg.org/orkg/class/>
+PREFIX orkgp: <http://orkg.org/orkg/predicate/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+SELECT DISTINCT ?paper ?paper_lbl
+WHERE {
+  ?dataset        a                orkgc:Dataset;
+                  rdfs:label       ?dataset_lbl.
+  FILTER (str(?dataset_lbl) = ""WSC"")
+  ?benchmark      orkgp:HAS_DATASET       ?dataset.
+  ?cont          orkgp:HAS_BENCHMARK      ?benchmark.
+  ?paper         orkgp:P31                ?cont;
+                 rdfs:label               ?paper_lbl.
+}",,1,,1,1,,,"The WSC prediction requires orkgr:identifier, absent as a predicate, and skips the P31 paper-to-contribution link. Gold returns the paper IRI directly."
+sciqa-AQ0392,empty,0.0,Provide a list of research paper titles and IDs that have benchmarked models on the Penn Treebank dataset?,"PREFIX orkgr: <http://orkg.org/orkg/resource/>
+PREFIX orkgc: <http://orkg.org/orkg/class/>
+PREFIX orkgp: <http://orkg.org/orkg/predicate/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+SELECT DISTINCT ?paper_title ?paper_id
+WHERE {
+  ?dataset       a                orkgc:Dataset;
+                  rdfs:label       ?dataset_lbl.
+  FILTER (str(?dataset_lbl) = ""Penn Treebank"")
+  ?benchmark      orkgp:HAS_DATASET       ?dataset;
+                  orkgp:HAS_EVALUATION    ?eval.
+  ?paper         orkgp:HAS_BENCHMARK      ?benchmark.
+  ?paper         orkgp:P15330             ?paper_id.
+  ?paper         rdfs:label             ?paper_title.
+}","PREFIX orkgr: <http://orkg.org/orkg/resource/>
+PREFIX orkgc: <http://orkg.org/orkg/class/>
+PREFIX orkgp: <http://orkg.org/orkg/predicate/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+SELECT DISTINCT ?paper ?paper_lbl
+WHERE {
+  ?dataset        a                orkgc:Dataset;
+                  rdfs:label       ?dataset_lbl.
+  FILTER (str(?dataset_lbl) = ""Penn Treebank"")
+  ?benchmark      orkgp:HAS_DATASET       ?dataset.
+  ?cont          orkgp:HAS_BENCHMARK      ?benchmark.
+  ?paper         orkgp:P31                ?cont;
+                 rdfs:label               ?paper_lbl.
+}",,1,,1,,,,Requires P15330 as a separate identifier for the benchmark holder. Gold uses the Penn Treebank paper IRI after a P31 join to the contribution.
+sciqa-AQ1544,partial,0.8,Indicate the model that performed best in terms of F1 metric on the OntoNotes benchmark dataset?,"PREFIX orkgr: <http://orkg.org/orkg/resource/>
+PREFIX orkgc: <http://orkg.org/orkg/class/>
+PREFIX orkgp: <http://orkg.org/orkg/predicate/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+SELECT DISTINCT ?model ?model_lbl (MAX(?f1) AS ?best_f1)
+WHERE {
+  ?dataset       a                orkgc:Dataset;
+                  rdfs:label       ?dataset_lbl.
+  FILTER (str(?dataset_lbl) = ""OntoNotes"")
+  ?benchmark      orkgp:HAS_DATASET       ?dataset;
+                  orkgp:HAS_EVALUATION    ?eval.
+  ?eval           orkgp:HAS_VALUE         ?f1.
+  ?eval           orkgp:HAS_METRIC         ?metric.
+  ?metric          rdfs:label               ""F1"".
+  ?cont         orkgp:HAS_BENCHMARK      ?benchmark.
+  ?cont      orkgp:HAS_MODEL          ?model.
+  ?model      rdfs:label               ?model_lbl.
+}
+GROUP BY ?model ?model_lbl
+ORDER BY DESC(?best_f1)
+LIMIT 1","PREFIX orkgr: <http://orkg.org/orkg/resource/>
+PREFIX orkgc: <http://orkg.org/orkg/class/>
+PREFIX orkgp: <http://orkg.org/orkg/predicate/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+SELECT DISTINCT ?model ?model_lbl
+WHERE {
+  ?metric     a       orkgc:Metric;
+              rdfs:label  ?metric_lbl.
+  FILTER (str(?metric_lbl) = ""F1"")
+  {
+    SELECT ?model ?model_lbl
+    WHERE {
+      ?dataset       a                orkgc:Dataset;
+                      rdfs:label       ?dataset_lbl.
+      FILTER (str(?dataset_lbl) = ""OntoNotes"")
+      ?benchmark      orkgp:HAS_DATASET       ?dataset;
+                      orkgp:HAS_EVALUATION    ?eval.
+      ?eval           orkgp:HAS_VALUE         ?value;
+                      orkgp:HAS_METRIC         ?metric.
+      ?cont         orkgp:HAS_BENCHMARK      ?benchmark;
+                    orkgp:HAS_MODEL          ?model.
+      ?model      rdfs:label               ?model_lbl.
+    }
+    ORDER BY DESC(?value)
+    LIMIT 1
+  }
+}",,,,,,,1,Retrieves the correct OntoNotes model IRI and label but also projects the maximum F1 value 84.6. The reference returns only the two model identifiers.
+sciqa-AQ0522,empty,0.0,Provide a list of research paper titles and IDs that have benchmarked models on the MPQA dataset?,"PREFIX orkgr: <http://orkg.org/orkg/resource/>
+PREFIX orkgc: <http://orkg.org/orkg/class/>
+PREFIX orkgp: <http://orkg.org/orkg/predicate/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+SELECT DISTINCT ?paper_title ?paper_id
+WHERE {
+  ?dataset       a                orkgc:Dataset;
+                  rdfs:label       ?dataset_lbl.
+  FILTER (str(?dataset_lbl) = ""MPQA"")
+  ?benchmark      orkgp:HAS_DATASET       ?dataset;
+                  orkgp:HAS_EVALUATION    ?eval.
+  ?paper         orkgp:HAS_BENCHMARK      ?benchmark.
+  ?paper         orkgp:P15330             ?paper_id.
+  ?paper         rdfs:label             ?paper_title.
+}","PREFIX orkgr: <http://orkg.org/orkg/resource/>
+PREFIX orkgc: <http://orkg.org/orkg/class/>
+PREFIX orkgp: <http://orkg.org/orkg/predicate/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+SELECT DISTINCT ?paper ?paper_lbl
+WHERE {
+  ?dataset        a                orkgc:Dataset;
+                  rdfs:label       ?dataset_lbl.
+  FILTER (str(?dataset_lbl) = ""MPQA"")
+  ?benchmark      orkgp:HAS_DATASET       ?dataset.
+  ?cont          orkgp:HAS_BENCHMARK      ?benchmark.
+  ?paper         orkgp:P31                ?cont;
+                 rdfs:label               ?paper_lbl.
+}",,1,,1,,,,Attaches P15330 and the title to the resource with HAS_BENCHMARK. The MPQA reference binds a distinct paper via P31 and uses that paper IRI as its ID.
+sciqa-AQ0661,empty,0.0,Provide a list of research paper titles and IDs that have benchmarked models on the ImageNet ReaL dataset?,"PREFIX orkgr: <http://orkg.org/orkg/resource/>
+PREFIX orkgc: <http://orkg.org/orkg/class/>
+PREFIX orkgp: <http://orkg.org/orkg/predicate/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+SELECT DISTINCT ?paper ?paper_title ?paper_id
+WHERE {
+  ?dataset       a                orkgc:Dataset;
+                  rdfs:label       ?dataset_lbl.
+  FILTER (str(?dataset_lbl) = ""ImageNet ReaL"")
+  ?benchmark      orkgp:HAS_DATASET       ?dataset;
+                  orkgp:HAS_EVALUATION    ?eval.
+  ?paper         orkgp:HAS_BENCHMARK      ?benchmark.
+  ?paper         rdfs:label               ?paper_title.
+  ?paper         orkgp:P15330             ?paper_id.
+}","PREFIX orkgr: <http://orkg.org/orkg/resource/>
+PREFIX orkgc: <http://orkg.org/orkg/class/>
+PREFIX orkgp: <http://orkg.org/orkg/predicate/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+SELECT DISTINCT ?paper ?paper_lbl
+WHERE {
+  ?dataset        a                orkgc:Dataset;
+                  rdfs:label       ?dataset_lbl.
+  FILTER (str(?dataset_lbl) = ""ImageNet ReaL"")
+  ?benchmark      orkgp:HAS_DATASET       ?dataset.
+  ?cont          orkgp:HAS_BENCHMARK      ?benchmark.
+  ?paper         orkgp:P31                ?cont;
+                 rdfs:label               ?paper_lbl.
+}",,1,,1,,,,Looks for an ID via P15330 on the ImageNet ReaL benchmark holder. Gold joins from a separate paper via P31 and returns that paper and its label.
+sciqa-AQ0647,empty,0.0,"Give me a list of research papers along with their titles and IDs, that have performed benchmarks on the WOS-46985 dataset?","PREFIX orkgr: <http://orkg.org/orkg/resource/>
+PREFIX orkgc: <http://orkg.org/orkg/class/>
+PREFIX orkgp: <http://orkg.org/orkg/predicate/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+SELECT DISTINCT ?paper ?title ?id
+WHERE {
+  ?dataset       a                orkgc:Dataset;
+                  rdfs:label       ""WOS-46985"".
+  ?benchmark      orkgp:HAS_DATASET       ?dataset;
+                  orkgp:HAS_EVALUATION    ?eval.
+  ?paper         orkgp:HAS_BENCHMARK      ?benchmark.
+  ?paper         orkgr:hasTitle         ?title.
+  ?paper         orkgr:hasID            ?id.
+}","PREFIX orkgr: <http://orkg.org/orkg/resource/>
+PREFIX orkgc: <http://orkg.org/orkg/class/>
+PREFIX orkgp: <http://orkg.org/orkg/predicate/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+SELECT DISTINCT ?paper ?paper_lbl
+WHERE {
+  ?dataset        a                orkgc:Dataset;
+                  rdfs:label       ?dataset_lbl.
+  FILTER (str(?dataset_lbl) = ""WOS-46985"")
+  ?benchmark      orkgp:HAS_DATASET       ?dataset.
+  ?cont          orkgp:HAS_BENCHMARK      ?benchmark.
+  ?paper         orkgp:P31                ?cont;
+                 rdfs:label               ?paper_lbl.
+}",,1,,1,1,,,"Uses orkgr:hasTitle and orkgr:hasID, neither observed as a predicate, and omits the P31 paper-to-contribution join. Gold returns the HDLTex paper IRI and rdfs:label."

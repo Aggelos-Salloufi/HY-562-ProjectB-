@@ -2,3 +2,6 @@ team,variant,context,benchmark,kg,budget,model,shots,token_counter,n,accuracy,ma
 B1,ontology,ontology,sciqa_test,orkg2023,500,ollama:qwen2.5-coder:7b,3,cl100k,463,0.5356,0.5356,0.5356,0.5356,449.0,1661.4212,248,0,1,107,107,0
 B1,ontology,ontology,sciqa_test,orkg2023,1000,ollama:qwen2.5-coder:7b,3,cl100k,463,0.5356,0.5492,0.5626,0.5522,913.0,2242.4212,248,13,4,105,93,0
 B1,ontology,ontology,sciqa_test,orkg2023,2000,ollama:qwen2.5-coder:7b,3,cl100k,463,0.5356,0.5364,0.5378,0.5367,1827.0,3358.4212,248,1,4,109,101,0
+B1,retrieval,retrieval,sciqa_test,orkg2023,500,ollama:qwen2.5-coder:7b,3,cl100k,463,0.5486,0.5995,0.6501,0.6112,460.2916,1675.7754,254,47,14,97,51,0
+B1,retrieval,retrieval,sciqa_test,orkg2023,1000,ollama:qwen2.5-coder:7b,3,cl100k,463,0.5356,0.5962,0.6425,0.6081,922.9611,2236.2052,248,50,14,87,64,0
+B1,retrieval,retrieval,sciqa_test,orkg2023,2000,ollama:qwen2.5-coder:7b,3,cl100k,463,0.54,0.5875,0.6177,0.5962,1858.9266,3343.9244,250,36,6,97,74,0
